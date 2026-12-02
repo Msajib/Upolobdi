@@ -14,10 +14,10 @@ package org.upolobdi.app;
 public final class AppConfig {
 
     // >>>>> CHANGE YOUR MAIN API & WEBSITE URL HERE <<<<<
-    public static final String BASE_URL = "https://www.upolobdi.com";
+    public static final String BASE_URL = "https://upolobdi.com";
 
     // Only these hosts may render inside the app; anything else opens externally
-    public static final String[] ALLOWED_HOSTS = { "www.upolobdi.com", "upolobdi.com" };
+    public static final String[] ALLOWED_HOSTS = { "upolobdi.com", "www.upolobdi.com" };
 
     // Application Version Name
     public static final String APP_VERSION = "1.0.2";

@@ -3255,7 +3255,9 @@ id end
 id endToStart
 id enterAlways
 id enterAlwaysCollapsed
+id error_desc
 id error_layout
+id error_title
 id exitUntilCollapsed
 id expand_activities_button
 id expanded_menu
@@ -3932,6 +3934,8 @@ string search_menu_title
 string searchbar_scrolling_view_behavior
 string searchview_clear_text_content_description
 string searchview_navigation_content_description
+string server_error_desc
+string server_error_title
 string side_sheet_accessibility_pane_title
 string side_sheet_behavior
 string status_bar_notification_info_overflow

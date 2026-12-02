@@ -30,6 +30,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -52,6 +53,8 @@ public class MainActivity extends AppCompatActivity {
     private SwipeRefreshLayout swipeRefresh;
     private ProgressBar progressBar;
     private LinearLayout errorLayout;
+    private TextView errorTitle;
+    private TextView errorDesc;
     private Button btnRetry;
 
     private ValueCallback<Uri[]> fileUploadCallback;
@@ -97,6 +100,8 @@ public class MainActivity extends AppCompatActivity {
         swipeRefresh = findViewById(R.id.swipe_refresh);
         progressBar = findViewById(R.id.progress_bar);
         errorLayout = findViewById(R.id.error_layout);
+        errorTitle = findViewById(R.id.error_title);
+        errorDesc = findViewById(R.id.error_desc);
         btnRetry = findViewById(R.id.btn_retry);
 
         // Customize Swipe Refresh Colors
@@ -184,10 +189,13 @@ public class MainActivity extends AppCompatActivity {
                     android.net.Network activeNetwork = cm.getActiveNetwork();
                     if (activeNetwork != null) {
                         android.net.NetworkCapabilities capabilities = cm.getNetworkCapabilities(activeNetwork);
-                        return capabilities != null && (
+                        return capabilities != null
+                                && capabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                                && (
                                 capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
                                 capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) ||
-                                capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
+                                capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) ||
+                                capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)
                         );
                     }
                 } else {
@@ -200,6 +208,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showErrorLayout() {
+        showErrorLayout(R.string.no_internet_title, R.string.no_internet_desc);
+    }
+
+    private void showErrorLayout(int titleResId, int descResId) {
+        if (errorTitle != null) errorTitle.setText(titleResId);
+        if (errorDesc != null) errorDesc.setText(descResId);
         webView.setVisibility(View.GONE);
         errorLayout.setVisibility(View.VISIBLE);
         swipeRefresh.setRefreshing(false);
@@ -242,7 +256,17 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (request.isForMainFrame()) {
-                showErrorLayout();
+                CharSequence desc = error.getDescription();
+                // Ignore cancelled/aborted navigations (e.g., redirects or rapid clicks)
+                if (error.getErrorCode() == ERROR_UNKNOWN && desc != null && desc.toString().contains("ERR_ABORTED")) {
+                    super.onReceivedError(view, request, error);
+                    return;
+                }
+                if (isNetworkAvailable()) {
+                    showErrorLayout(R.string.server_error_title, R.string.server_error_desc);
+                } else {
+                    showErrorLayout(R.string.no_internet_title, R.string.no_internet_desc);
+                }
             }
             super.onReceivedError(view, request, error);
         }
@@ -252,7 +276,7 @@ public class MainActivity extends AppCompatActivity {
             // Never accept an invalid certificate: a mismatched cert means we reached
             // the wrong website on the server, so block it instead of rendering it.
             handler.cancel();
-            showErrorLayout();
+            showErrorLayout(R.string.server_error_title, R.string.server_error_desc);
         }
 
         @Override

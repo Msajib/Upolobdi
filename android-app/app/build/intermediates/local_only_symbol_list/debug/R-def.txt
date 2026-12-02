@@ -11,7 +11,9 @@ color white
 drawable logo
 drawable splash_background
 id btn_retry
+id error_desc
 id error_layout
+id error_title
 id progress_bar
 id swipe_refresh
 id web_view
@@ -24,6 +26,8 @@ string local_web_url
 string no_internet_desc
 string no_internet_title
 string retry
+string server_error_desc
+string server_error_title
 string web_url
 style Theme.Upolobdi
 style Theme.Upolobdi.Splash
